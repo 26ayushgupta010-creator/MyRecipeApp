@@ -59,8 +59,8 @@ class HomeViewModel : ViewModel() {
         }
     }
 
-    private fun onCategorySelected(category: String) {
-        selectedCategory=category
+    fun onCategorySelected(category: String) {
+        selectedCategory = category
         applyFilters()
     }
 
