@@ -2,4 +2,14 @@
 <resources>
 
     <style name="Theme.MyRecipeApp" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.ToDoApp.Splash" parent="Theme.SplashScreen">
+
+        <item name="windowSplashScreenBackground">#FFFFFF</item>
+
+        <item name="windowSplashScreenAnimatedIcon">@drawable/photoss</item>
+
+        <item name="postSplashScreenTheme">@style/Theme.MyRecipeApp</item>
+
+    </style>
 </resources>

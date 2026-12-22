@@ -1,5 +1,6 @@
 package com.example.myrecipeapp.presentation.screens.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MenuOpen
 import androidx.compose.material3.Button
@@ -27,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myrecipeapp.presentation.components.ErrorMessage
+import com.example.myrecipeapp.presentation.components.LoadingIndicator
 import com.example.myrecipeapp.presentation.viewmodels.HomeViewModel
 import com.example.myrecipeapp.ui.theme.MyOrange
 
@@ -53,50 +57,18 @@ fun HomeScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(color = MyOrange.copy(0.02f))
                 .padding(innerPadding)
         ) {
 
             when {
 
-                viewModel.isLoading -> LoadingIndicator()
+                viewModel.isLoading -> LoadingIndicator(1.dp)
 
-                viewModel.errorMessage != null -> {
-
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-
-                        Text(
-                            text = viewModel.errorMessage ?: "",
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MyOrange
-                        )
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        Button(
-                            onClick = { viewModel.fetchRecipes() },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 24.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MyOrange,
-                                contentColor = Color.White
-                            )
-                        ) {
-
-                            Text(
-                                "Retry",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
-
-
-                        }
-                    }
-                }
+                viewModel.errorMessage != null -> ErrorMessage(
+                    errorMessage = viewModel.errorMessage,
+                    onRetry = {viewModel.fetchRecipes()}
+                )
 
                 else -> {
                     LazyVerticalGrid(
@@ -128,6 +100,31 @@ fun HomeScreen(
                             )
                         }
 
+                        if (viewModel.recipes.isEmpty()) {
+                            item(span = { GridItemSpan(currentLineSpan = maxLineSpan) }) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 48.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        "No Recipes Found",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 20.sp,
+                                        color = MyOrange
+                                    )
+                                }
+                            }
+                        } else {
+                            items(viewModel.recipes, key = { it.id }) { recipe ->
+
+                                RecipeCard(
+                                    recipe = recipe,
+                                    onClick = { onRecipeClick(recipe.id) }
+                                )
+                            }
+                        }
                     }
                 }
             }
